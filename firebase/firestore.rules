@@ -85,6 +85,7 @@ service cloud.firestore {
           ])
           && request.resource.data.userId == userId
           && request.resource.data.userEmail is string
+          && request.resource.data.userEmail == request.auth.token.email
           && request.resource.data.userEmail.size() <= 254
           && request.resource.data.status == 'pending'
           && request.resource.data.amount is number
