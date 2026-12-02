@@ -146,9 +146,34 @@ allow update: if isOwner(userId)
 
       // SAVED ITEMS
       match /savedItems/{documentId} {
-        allow read, create, update, delete:
-          if isOwner(userId);
-      }
+  allow read: if isOwner(userId);
+
+  allow create: if isOwner(userId)
+    && request.resource.data.keys().hasOnly([
+      'url',
+      'title',
+      'type',
+      'createdAt'
+    ])
+    && request.resource.data.keys().hasAll([
+      'url',
+      'title',
+      'type',
+      'createdAt'
+    ])
+    && request.resource.data.url is string
+    && request.resource.data.url.size() <= 2048
+    && request.resource.data.url.matches('https://.*')
+    && request.resource.data.title is string
+    && request.resource.data.title.size() <= 120
+    && request.resource.data.type is string
+    && request.resource.data.type.size() <= 30
+    && request.resource.data.createdAt == request.time;
+
+  allow update: if false;
+
+  allow delete: if isOwner(userId);
+}
 
       // DOWNLOAD HISTORY
       match /downloads/{documentId} {
