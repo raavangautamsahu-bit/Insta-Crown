@@ -15,8 +15,23 @@ service cloud.firestore {
 
     // USER PROFILE
     match /users/{userId} {
-      allow read, create, update, delete:
-        if isOwner(userId);
+      allow read, create, delete:
+    if isOwner(userId);
+
+allow update: if isOwner(userId)
+    && request.resource.data.diff(resource.data)
+        .affectedKeys()
+        .hasOnly([
+            'displayName',
+            'username',
+            'bio',
+            'photoURL',
+            'website',
+            'updatedAt'
+        ])
+    && request.resource.data.uid == resource.data.uid
+    && request.resource.data.email == resource.data.email
+    && request.resource.data.createdAt == resource.data.createdAt;
 
       // USER SETTINGS
       match /settings/{documentId} {
