@@ -41,15 +41,32 @@ allow create: if isOwner(userId)
     ])
     && request.resource.data.uid == userId
     && request.resource.data.email == request.auth.token.email
+    && request.resource.data.email is string
+    && request.resource.data.email.size() <= 254
     && request.resource.data.displayName is string
-    && request.resource.data.photoURL is string
-    && request.resource.data.bio is string
+    && request.resource.data.displayName.size() <= 80
     && request.resource.data.username is string
+    && request.resource.data.username.size() <= 30
+    && request.resource.data.bio is string
+    && request.resource.data.bio.size() <= 300
+    && request.resource.data.photoURL is string
+    && request.resource.data.photoURL.size() <= 2048
+    && (
+        request.resource.data.photoURL == ''
+        || request.resource.data.photoURL.matches('https://.*')
+    )
     && request.resource.data.createdAt == request.time
     && request.resource.data.updatedAt == request.time
     && (
         !('website' in request.resource.data)
-        || request.resource.data.website is string
+        || (
+            request.resource.data.website is string
+            && request.resource.data.website.size() <= 2048
+            && (
+                request.resource.data.website == ''
+                || request.resource.data.website.matches('https://.*')
+            )
+        )
     );
 
 allow update: if isOwner(userId)
