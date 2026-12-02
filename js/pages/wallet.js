@@ -69,6 +69,8 @@
             this.initialized = false;
             this.loading = false;
 
+            this.requestInProgress = false;
+
             this.unsubscribers = [];
             this.eventListenersAttached = false;
 
