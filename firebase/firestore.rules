@@ -177,9 +177,11 @@ allow update: if isOwner(userId)
 
       // DOWNLOAD HISTORY
       match /downloads/{documentId} {
-        allow read, create, update, delete:
-          if isOwner(userId);
-      }
+  allow read: if isOwner(userId);
+
+  // Only trusted server can write download records.
+  allow create, update, delete: if false;
+}
 
       // WALLET SUMMARY
       match /wallet/{documentId} {
