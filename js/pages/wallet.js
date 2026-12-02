@@ -640,10 +640,14 @@
             document.addEventListener(
                 "click",
                 (event) => {
-                    const addButton =
-                        event.target.closest(
-                            "[data-wallet-quick-add]"
-                        );
+    if (!(event.target instanceof Element)) {
+        return;
+    }
+
+    const addButton =
+        event.target.closest(
+            "[data-wallet-quick-add]"
+        );
 
                     if (addButton) {
                         const amount =
@@ -666,7 +670,7 @@
         ==================================================== */
 
         async handleAddMoney() {
-            if (this.loading) return;
+            if (this.loading || this.requestInProgress) return;
 
             if (!this.currentUser) {
                 this.showError(
@@ -702,6 +706,7 @@
                 );
 
             if (!confirmed) return;
+           this.requestInProgress = true;
 
             this.setButtonLoading(
                 this.elements.addButton,
@@ -738,6 +743,7 @@
                 );
 
             } finally {
+               this.requestInProgress = false;
                 this.setButtonLoading(
                     this.elements.addButton,
                     false
@@ -751,7 +757,7 @@
         ==================================================== */
 
         async handleWithdraw() {
-            if (this.loading) return;
+            if (this.loading || this.requestInProgress) return;
 
             if (!this.currentUser) {
                 this.showError(
@@ -794,6 +800,7 @@
                 );
 
             if (!confirmed) return;
+           this.requestInProgress = true;
 
             this.setButtonLoading(
                 this.elements.withdrawButton,
@@ -830,6 +837,7 @@
                 );
 
             } finally {
+               this.requestInProgress = false;
                 this.setButtonLoading(
                     this.elements.withdrawButton,
                     false
